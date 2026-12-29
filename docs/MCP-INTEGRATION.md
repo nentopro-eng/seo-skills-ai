@@ -87,6 +87,43 @@ python scripts/full_audit.py https://example.com --format sarif --fail-below 70 
 
 `--out` writes stay inside `SEOSKILLS_OUT_DIR` / cwd (`scripts/path_safety.py`). Exit code `2` is returned when `status != "SUCCESS"` or `health_score < --fail-below`.
 
+### GitHub Actions SARIF Upload Recipe
+
+```yaml
+name: SEO Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    name: Run SEO Audit & Upload SARIF
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run SEO Full Audit SARIF
+        run: |
+          python scripts/full_audit.py https://example.com --format sarif --fail-below 50 --out audit.sarif
+
+      - name: Upload SARIF report
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: audit.sarif
+```
+
 ---
 
 ## 6. Provider-Specific Guides
